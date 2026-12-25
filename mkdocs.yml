@@ -1,6 +1,6 @@
 site_name: ReelForge Guide
 site_description: Make AI videos for free – simple guides for everyone
-repo_url: https://github.com/reelforge/reelforge
+repo_url: https://github.com/bgseshu/reelforge
 theme:
   name: material
   palette:

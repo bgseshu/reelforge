@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg espeak-n
     && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 1000 user
 WORKDIR /app
-ARG REPO=https://github.com/reelforge/reelforge.git
+ARG REPO=https://github.com/bgseshu/reelforge.git
 RUN git clone --depth 1 $REPO src && pip install --no-cache-dir "./src/engine[kokoro]"
 USER user
 RUN python -m engine models download

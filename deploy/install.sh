@@ -3,7 +3,7 @@
 # Usage (on the server):  curl -fsSL https://raw.githubusercontent.com/<you>/reelforge/main/deploy/install.sh | bash
 set -euo pipefail
 
-REPO="${REELFORGE_REPO:-https://github.com/reelforge/reelforge.git}"
+REPO="${REELFORGE_REPO:-https://github.com/bgseshu/reelforge.git}"
 DIR="$HOME/reelforge"
 
 say() { printf "\n\033[1;35m==> %s\033[0m\n" "$*"; }
