@@ -1,0 +1,42 @@
+name: Desktop installers (Windows + macOS)
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest   # .exe (NSIS) + .msi
+          - os: macos-latest     # Apple Silicon .dmg
+          - os: macos-13         # Intel Mac .dmg
+    runs-on: ${{ matrix.os }}
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the engine (frozen Python, bundled inside the app)
+        run: |
+          pip install "./engine[kokoro]" pyinstaller
+          python scripts/build_sidecar.py
+
+      - name: Install UI + desktop tooling
+        run: |
+          npm ci --prefix apps/ui
+          npm ci --prefix apps/desktop
+
+      - uses: tauri-apps/tauri-action@v0
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "ReelForge ${{ github.ref_name }}"
+          releaseBody: "Download the installer for your computer below. See the install guide in the docs."
+          releaseDraft: true

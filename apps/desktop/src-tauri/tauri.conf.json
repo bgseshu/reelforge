@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ReelForge",
+  "version": "0.1.0",
+  "identifier": "app.reelforge.desktop",
+  "build": {
+    "frontendDist": "../../ui/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm --prefix ../ui run dev",
+    "beforeBuildCommand": "npm --prefix ../ui run build"
+  },
+  "app": {
+    "windows": [
+      { "title": "ReelForge", "width": 1200, "height": 820, "minWidth": 380, "minHeight": 600 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:8756 ws://127.0.0.1:8756 https: wss:; img-src 'self' data: blob: http://127.0.0.1:8756 https:; media-src 'self' blob: http://127.0.0.1:8756 https:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "app"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": { "engine/": "engine/" },
+    "category": "Video",
+    "shortDescription": "Free AI video maker",
+    "longDescription": "Turn any topic into a finished video with script, voiceover, music, captions and web fact-checking.",
+    "windows": { "nsis": { "installMode": "currentUser" } },
+    "macOS": { "minimumSystemVersion": "11.0" }
+  }
+}

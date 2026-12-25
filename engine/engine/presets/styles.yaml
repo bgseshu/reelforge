@@ -1,0 +1,39 @@
+# Visual style presets. `suffix` is appended to every AI image prompt so all
+# scenes share one look; `negative` lists what to avoid.
+# `prefer` decides whether scenes default to AI images or stock footage.
+3d-pixar:
+  label: "3D animated (Pixar-like)"
+  prefer: ai
+  suffix: >-
+    3D animated movie still, cute stylized characters, soft global illumination,
+    subsurface scattering, vibrant colors, cinematic depth of field, highly detailed render
+  negative: "photo, realistic skin, text, watermark, logo, blurry, deformed"
+anime:
+  label: "Anime"
+  prefer: ai
+  suffix: >-
+    anime key visual, cel shading, vivid colors, detailed background art, dramatic lighting,
+    studio quality illustration
+  negative: "photo, 3d render, text, watermark, lowres, bad anatomy"
+cartoon:
+  label: "2D cartoon"
+  prefer: ai
+  suffix: "flat 2D cartoon illustration, bold outlines, bright colors, playful, clean vector style"
+  negative: "photo, realistic, text, watermark, blurry"
+clay:
+  label: "Claymation"
+  prefer: ai
+  suffix: "claymation stop-motion style, handmade plasticine models, soft studio lighting, tactile textures"
+  negative: "photo, text, watermark, blurry"
+cinematic:
+  label: "Cinematic"
+  prefer: ai
+  suffix: >-
+    cinematic film still, anamorphic lens, dramatic lighting, rich color grading,
+    shallow depth of field, 35mm photography
+  negative: "cartoon, text, watermark, lowres, oversaturated"
+realistic:
+  label: "Realistic (stock footage)"
+  prefer: stock
+  suffix: "professional photograph, natural lighting, sharp focus, high detail"
+  negative: "cartoon, illustration, text, watermark"

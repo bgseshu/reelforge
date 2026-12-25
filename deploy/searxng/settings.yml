@@ -1,0 +1,7 @@
+# Minimal SearXNG config: JSON API on, used only by the ReelForge engine (not exposed publicly).
+use_default_settings: true
+server:
+  limiter: false
+  image_proxy: false
+search:
+  formats: [html, json]

@@ -1,0 +1,59 @@
+# Video format presets. Width/height are the output resolution.
+# words_per_second is used to size the script to the target duration (~2.5 for natural speech).
+short:
+  label: "YouTube Short"
+  width: 1080
+  height: 1920
+  min_seconds: 30
+  max_seconds: 58
+  scenes: [6, 9]
+  captions: word   # big word-by-word captions
+  guidance: >-
+    Vertical short. The first sentence is a scroll-stopping hook (a surprising fact,
+    question or bold claim) under 12 words. Fast pacing, one idea per scene, punchy
+    sentences. End with a quick payoff or a question that invites comments.
+tiktok:
+  label: "TikTok"
+  width: 1080
+  height: 1920
+  min_seconds: 20
+  max_seconds: 60
+  scenes: [5, 9]
+  captions: word
+  guidance: >-
+    TikTok style: casual, energetic, speaks directly to "you". Hook in the first 2
+    seconds, pattern interrupts every few seconds, trending conversational tone.
+reels:
+  label: "Instagram Reel"
+  width: 1080
+  height: 1920
+  min_seconds: 20
+  max_seconds: 60
+  scenes: [5, 9]
+  captions: word
+  guidance: >-
+    Instagram Reel: visually driven, aesthetic, relatable. Strong hook, satisfying
+    ending that encourages saves and shares.
+square:
+  label: "Square post"
+  width: 1080
+  height: 1080
+  min_seconds: 20
+  max_seconds: 60
+  scenes: [5, 8]
+  captions: word
+  guidance: "Square social video for feeds. Clear hook, compact story."
+long:
+  label: "YouTube video (long)"
+  width: 1920
+  height: 1080
+  min_seconds: 300
+  max_seconds: 900
+  scenes: [30, 60]
+  captions: line   # classic subtitle lines
+  long_form: true
+  guidance: >-
+    Long-form YouTube video organised into chapters. Open with a hook and a promise of
+    what the viewer will learn, then deliver it chapter by chapter with clear
+    transitions, examples and storytelling. Close with a recap and call to action.
+words_per_second: 2.5

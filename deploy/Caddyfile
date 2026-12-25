@@ -1,0 +1,5 @@
+# Free automatic HTTPS certificate (Let's Encrypt) for your domain.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy engine:8756
+}

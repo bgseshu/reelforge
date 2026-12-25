@@ -1,0 +1,59 @@
+site_name: ReelForge Guide
+site_description: Make AI videos for free – simple guides for everyone
+repo_url: https://github.com/reelforge/reelforge
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: deep purple
+      accent: pink
+  features: [navigation.sections, navigation.top, search.suggest, content.code.copy, navigation.footer]
+  icon: { logo: material/movie-open-play }
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed: { alternate_style: true }
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+plugins:
+  - search
+nav:
+  - Welcome: index.md
+  - User guide:
+      - Install on Windows: user-guide/install-windows.md
+      - Install on Mac: user-guide/install-mac.md
+      - Install on Android: user-guide/install-android.md
+      - Install on iPhone: user-guide/install-iphone.md
+      - First-time setup (free keys): user-guide/first-time-setup.md
+      - Make your first video: user-guide/make-your-first-video.md
+      - Edit the script and pictures: user-guide/editing-scenes.md
+      - Styles and 3D animation: user-guide/styles-and-3d-animation.md
+      - Voices, languages and music: user-guide/voices-and-music.md
+      - Fact-checking: user-guide/fact-checking.md
+      - Save and share: user-guide/sharing-and-saving.md
+      - Choosing AI models: user-guide/choosing-ai-models.md
+      - Troubleshooting: user-guide/troubleshooting.md
+      - FAQ: user-guide/faq.md
+      - Glossary: user-guide/glossary.md
+  - Hosting (free server):
+      - Overview: hosting/overview.md
+      - Oracle Cloud (recommended): hosting/oracle-free.md
+      - Hugging Face (simplest): hosting/huggingface.md
+      - Put the phone app online: hosting/mobile-app.md
+      - Connect a phone: hosting/connect-phone.md
+      - Updates and maintenance: hosting/maintenance.md
+  - Technical reference:
+      - Architecture: technical/architecture.md
+      - Tech stack and licenses: technical/tech-stack.md
+      - Developer setup: technical/dev-setup.md
+      - Building and releasing: technical/building-and-releasing.md
+      - Engine API: technical/engine-api.md
+      - Configuration: technical/configuration.md
+      - AI providers: technical/llm-providers.md
+      - Research and fact-checking: technical/factcheck-and-research.md
+      - Extending (styles, voices, music): technical/extending.md
+      - Security and privacy: technical/security.md
+      - Free limits and costs: technical/limits-and-costs.md
