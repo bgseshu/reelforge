@@ -30,7 +30,8 @@ def cmd_make(a) -> int:
         get_settings().llm_chain = a.llm
     if a.visuals:
         get_settings().visual_source = a.visuals
-    p = run.new_project(a.topic, a.format, a.style, a.language, a.voice, a.factcheck)
+    p = run.new_project(a.topic, a.format, a.style, a.language, a.voice, a.factcheck,
+                        voice_language=a.voice_language, description_language=a.description_language)
     print(f"Project {p.id}  ({a.format}, {a.style})")
     try:
         run.generate(p, _bar)
@@ -120,7 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--format", default="short", help="short | tiktok | reels | square | long")
     m.add_argument("--style", default="3d-pixar",
                    help="3d-pixar | anime | cartoon | clay | cinematic | realistic")
-    m.add_argument("--language", default="en")
+    m.add_argument("--language", default="en", help="script & captions language, e.g. en, te, hi")
+    m.add_argument("--voice-language", default=None, help="spoken language (translates the script if different)")
+    m.add_argument("--description-language", default=None, help="language of title, description, hashtags")
     m.add_argument("--voice", default=None, help="Edge voice name or Kokoro voice id")
     m.add_argument("--llm", default=None, help="Override the LLM chain, e.g. 'groq' or 'gemini:gemini-2.5-pro'")
     m.add_argument("--visuals", choices=["auto", "stock", "ai"], default=None)

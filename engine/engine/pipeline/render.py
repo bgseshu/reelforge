@@ -43,7 +43,7 @@ def uses_xfade(project: Project) -> bool:
 
 
 def assemble(project: Project, clips: list[Path], voice: Path, music: Path | None,
-             ass: Path | None, out: Path, width: int, height: int, fps: int,
+             captions: Path | None, out: Path, width: int, height: int, fps: int,
              music_volume: float = 0.22) -> Path:
     total = sum(s.duration for s in project.scenes)
     work = out.parent
@@ -71,27 +71,32 @@ def assemble(project: Project, clips: list[Path], voice: Path, music: Path | Non
         vlabel = "[0:v]"
         n_video_inputs = 1
 
-    vchain = f"{vlabel}format=yuv420p"
-    if ass:
-        vchain += f",subtitles='{ffmpeg.escape_filter_path(ass)}':fontsdir='{ffmpeg.escape_filter_path(FONTS_DIR)}'"
-    filters.append(vchain + "[vout]")
+    filters.append(f"{vlabel}format=yuv420p[base]")
+    vout = "[base]"
+    idx = n_video_inputs
+    if captions:
+        args += ["-i", str(captions)]
+        filters.append(f"[base][{idx}:v]overlay=0:0:format=auto[vout]")
+        vout = "[vout]"
+        idx += 1
+    else:
+        filters.append("[base]null[vout]")
 
-    vi = n_video_inputs
     args += ["-i", str(voice)]
     if music:
         args += ["-stream_loop", "-1", "-i", str(music)]
-        filters.append(f"[{vi}:a]aformat=channel_layouts=stereo,asplit=2[voice][sc]")
-        filters.append(f"[{vi + 1}:a]aformat=channel_layouts=stereo,atrim=0:{total:.3f},"
+        filters.append(f"[{idx}:a]aformat=channel_layouts=stereo,asplit=2[voice][sc]")
+        filters.append(f"[{idx + 1}:a]aformat=channel_layouts=stereo,atrim=0:{total:.3f},"
                        f"volume={music_volume},afade=t=out:st={max(0, total - 2):.3f}:d=2[bgm]")
         filters.append("[bgm][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[ducked]")
         filters.append("[voice][ducked]amix=inputs=2:duration=first:normalize=0,"
                        "loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
     else:
-        filters.append(f"[{vi}:a]aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+        filters.append(f"[{idx}:a]aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
 
     args += [
         "-filter_complex", ";".join(filters),
-        "-map", "[vout]", "-map", "[aout]",
+        "-map", vout, "-map", "[aout]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-r", str(fps),
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-t", f"{total:.3f}", "-movflags", "+faststart", str(out),

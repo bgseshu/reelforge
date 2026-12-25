@@ -25,6 +25,7 @@ from ..pipeline import run
 from ..pipeline.schema import Project, Scene
 from ..pipeline.tts import EDGE_DEFAULT_VOICES, kokoro_available
 from ..pipeline.visuals import ai_image, motion, stock
+from .. import languages
 from ..presets import formats, styles
 from .jobs import jobs
 
@@ -86,7 +87,7 @@ def presets():
                         "min_seconds": v["min_seconds"], "max_seconds": v["max_seconds"]}
                     for k, v in formats().items()},
         "styles": {k: {"label": v["label"], "prefer": v.get("prefer", "ai")} for k, v in styles().items()},
-        "languages": list(EDGE_DEFAULT_VOICES),
+        "languages": languages.choices(),
         "default_voices": EDGE_DEFAULT_VOICES,
         "cameras": motion.CAMERAS,
     }
@@ -143,7 +144,9 @@ class NewProject(BaseModel):
     topic: str
     format: str = "short"
     style: str = "3d-pixar"
-    language: str = "en"
+    language: str = "en"  # script & captions
+    voice_language: str | None = None
+    description_language: str | None = None
     voice: str | None = None
     factcheck: str | None = None  # auto | off | quick | thorough | strict
     auto: bool = True  # True: script + render in one go; False: stop after the script for review
@@ -155,6 +158,8 @@ class ProjectEdit(BaseModel):
     hashtags: list[str] | None = None
     music_mood: str | None = None
     voice: str | None = None
+    voice_language: str | None = None
+    description_language: str | None = None
     factcheck_mode: str | None = None
     scenes: list[Scene] | None = None
 
@@ -181,7 +186,8 @@ def create_project(body: NewProject):
     if not body.topic.strip():
         raise HTTPException(400, "Please enter a topic")
     try:
-        p = run.new_project(body.topic, body.format, body.style, body.language, body.voice, body.factcheck)
+        p = run.new_project(body.topic, body.format, body.style, body.language, body.voice, body.factcheck,
+                            voice_language=body.voice_language, description_language=body.description_language)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     if body.auto:
@@ -223,6 +229,9 @@ def edit_project(pid: str, body: ProjectEdit):
     _busy(pid)
     p = _load(pid)
     changes = body.model_dump(exclude_none=True)
+    if "voice_language" in changes and changes["voice_language"] != p.voice_language:
+        for s in p.scenes:  # the spoken language changed: re-translate and re-voice everything
+            s.audio_path, s.duration, s.words, s.spoken_text = None, 0.0, [], None
     if "scenes" in changes:
         old = {s.index: s for s in p.scenes}
         new_scenes = []
@@ -231,7 +240,7 @@ def edit_project(pid: str, body: ProjectEdit):
             s.index = i
             # Changed narration -> new voice needed; changed prompt -> new image needed.
             if prev is None or prev.narration != s.narration:
-                s.audio_path, s.duration, s.words = None, 0.0, []
+                s.audio_path, s.duration, s.words, s.spoken_text = None, 0.0, [], None
             if prev is None or (prev.visual_prompt != s.visual_prompt and s.visual_path == prev.visual_path):
                 s.visual_path = None
             new_scenes.append(s)

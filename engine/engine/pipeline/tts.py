@@ -17,7 +17,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import ffmpeg
+from .. import ffmpeg, languages
 from ..config import get_settings
 from .schema import Word
 
@@ -33,13 +33,8 @@ KOKORO_FILES = {
         "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
 }
 
-# A few good default Edge voices per language (users can pick any Edge voice).
-EDGE_DEFAULT_VOICES = {
-    "en": "en-US-AndrewMultilingualNeural", "es": "es-MX-JorgeNeural", "hi": "hi-IN-MadhurNeural",
-    "fr": "fr-FR-HenriNeural", "de": "de-DE-ConradNeural", "pt": "pt-BR-AntonioNeural",
-    "it": "it-IT-DiegoNeural", "ja": "ja-JP-KeitaNeural", "zh": "zh-CN-YunxiNeural",
-    "ar": "ar-SA-HamedNeural",
-}
+# Default free Edge voice per language (users can pick any Edge voice).
+EDGE_DEFAULT_VOICES = {code: lang.voice for code, lang in languages.LANGS.items()}
 
 
 @dataclass

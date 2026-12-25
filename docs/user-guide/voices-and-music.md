@@ -12,7 +12,27 @@ Change the default under **Settings → Defaults → Voice engine**.
 ## Languages
 
 Pick the language on the Create screen. The script is written in that language and read by a native voice:
-English, Spanish, Hindi, French, German, Portuguese, Italian, Japanese, Chinese, Arabic.
+English, Spanish, Hindi, French, German, Portuguese, Italian, Japanese, Chinese, Arabic, and **Telugu (తెలుగు)**.
+
+Telugu uses the free Microsoft voices *Mohan* (male) and *Shruti* (female), and its captions use the Noto Sans Telugu font so the letters display correctly. The offline Kokoro voice only speaks English, so Telugu always uses the online voices.
+
+## Three language choices
+
+On the Create screen you choose three things separately:
+
+| Choice | What it controls | Example |
+|---|---|---|
+| **Script & captions language** | The language the video is written in and the words shown on screen | English |
+| **Voice language** | The language the narrator speaks. If it's different from the script, the script is translated first | Telugu |
+| **Title & description language** | The title, description and hashtags for the upload page | English |
+
+So you can have English captions with a Telugu voice, or a Telugu script with a Telugu title.
+
+!!! warning "Translation quality"
+    Translation uses the free AI writer, which is weaker in some languages (Telugu especially). Read the translated narration in the script review before making the video, and edit any sentence that sounds wrong.
+
+!!! note "Captions in Chinese and Japanese/Korean"
+    The voices work in these languages, but their on-screen captions need a large font that isn't bundled yet, so captions may not display. Use the English or Latin-script captions for now.
 
 ## Music
 

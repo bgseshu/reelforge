@@ -86,5 +86,5 @@ export const FORMAT_HINT: Record<string, string> = {
 };
 export const LANG_NAMES: Record<string, string> = {
   en: "English", es: "Spanish", hi: "Hindi", fr: "French", de: "German", pt: "Portuguese",
-  it: "Italian", ja: "Japanese", zh: "Chinese", ar: "Arabic",
+  it: "Italian", ja: "Japanese", zh: "Chinese", ar: "Arabic", te: "Telugu (తెలుగు)",
 };

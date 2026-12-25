@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
 import { api, type Presets, type Status } from "../api";
 import { go } from "../router";
-import { FORMAT_HINT, LANG_NAMES, Notice, Spinner, STYLE_EMOJI, Tip } from "../components/ui";
+import { FORMAT_HINT, Notice, Spinner, STYLE_EMOJI, Tip } from "../components/ui";
 
 const EXAMPLES = [
   "5 surprising facts about octopuses",
@@ -26,6 +26,10 @@ export default function Create() {
   const [format, setFormat] = useState("short");
   const [style, setStyle] = useState("3d-pixar");
   const [language, setLanguage] = useState("en");
+  const [voiceLang, setVoiceLang] = useState("en");
+  const [descLang, setDescLang] = useState("en");
+  const [voice, setVoice] = useState("");
+  const [voices, setVoices] = useState<{ id: string; name: string; gender: string }[]>([]);
   const [factcheck, setFactcheck] = useState("auto");
   const [review, setReview] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -36,13 +40,23 @@ export default function Create() {
     api.status().then(setStatus).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    setVoices([]);
+    setVoice("");
+    api.voices(voiceLang).then(setVoices).catch(() => setVoices([]));
+  }, [voiceLang]);
+
+  const langOptions = (presets?.languages ?? []).map((l) => (
+    <option key={l.code} value={l.code}>{l.native} · {l.name}</option>
+  ));
+
   const noFastAi = status && !status.llm.some((p) => p.ready && p.free && !["pollinations", "ollama"].includes(p.name));
 
   async function submit() {
     if (!topic.trim()) { setError("Type what your video should be about."); return; }
     setBusy(true); setError(null);
     try {
-      const { project } = await api.create({ topic, format, style, language, factcheck, auto: !review });
+      const { project } = await api.create({ topic, format, style, language, voice_language: voiceLang, description_language: descLang, voice: voice || null, factcheck, auto: !review });
       go(`project/${project.id}`);
     } catch (e) {
       setError((e as Error).message); setBusy(false);
@@ -103,10 +117,25 @@ export default function Create() {
 
       <section className="card grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="label" htmlFor="lang">Language</label>
-          <select id="lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            {(presets?.languages ?? ["en"]).map((l) => <option key={l} value={l}>{LANG_NAMES[l] ?? l}</option>)}
+          <label className="label" htmlFor="lang">Script &amp; captions language</label>
+          <select id="lang" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>{langOptions}</select>
+          <p className="text-xs text-slate-400 mt-1.5">The language the video is written in. Captions use it.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="vlang">Voice language</label>
+          <select id="vlang" className="input" value={voiceLang} onChange={(e) => setVoiceLang(e.target.value)}>{langOptions}</select>
+          <p className="text-xs text-slate-400 mt-1.5">The language the narrator speaks. If it differs from the script, the script is translated.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="voice">Voice</label>
+          <select id="voice" className="input" value={voice} onChange={(e) => setVoice(e.target.value)}>
+            <option value="">Automatic (best free voice)</option>
+            {voices.map((v) => <option key={v.id} value={v.id}>{v.name} ({v.gender})</option>)}
           </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="dlang">Title &amp; description language</label>
+          <select id="dlang" className="input" value={descLang} onChange={(e) => setDescLang(e.target.value)}>{langOptions}</select>
         </div>
         <div>
           <label className="label" htmlFor="fc">Fact-check on the web <Tip text="Before writing, ReelForge searches the web and writes from real sources. Afterwards it checks each claim and fixes mistakes. This reduces errors a lot, but no AI check is 100% perfect." /></label>

@@ -40,8 +40,9 @@ nav:
       - Glossary: user-guide/glossary.md
   - Hosting (free server):
       - Overview: hosting/overview.md
-      - Oracle Cloud (recommended): hosting/oracle-free.md
-      - Hugging Face (simplest): hosting/huggingface.md
+      - Oracle Cloud (recommended, free): hosting/oracle-free.md
+      - Free test tunnel from your computer: hosting/tunnel-free.md
+      - Hugging Face (paid, not free): hosting/huggingface.md
       - Put the phone app online: hosting/mobile-app.md
       - Connect a phone: hosting/connect-phone.md
       - Updates and maintenance: hosting/maintenance.md

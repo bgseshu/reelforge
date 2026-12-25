@@ -33,7 +33,10 @@ def make_thumbnail(project: Project, out: Path, vertical: bool) -> Path:
     draw = ImageDraw.Draw(img)
     title = project.title.upper()
     size = int(w * (0.11 if vertical else 0.085))
-    font = ImageFont.truetype(str(FONTS_DIR / "Anton-Regular.ttf"), size)
+    from .. import languages
+
+    face = languages.font_file(project.description_language or project.language)
+    font = ImageFont.truetype(str(FONTS_DIR / face), size)
     lines = textwrap.wrap(title, width=14 if vertical else 20)[:4]
     line_h = int(size * 1.12)
     y = h - int(h * 0.08) - line_h * len(lines)

@@ -60,14 +60,17 @@ def list_projects() -> list[Project]:
 
 def new_project(topic: str, fmt: str = "short", style: str = "3d-pixar",
                 language: str = "en", voice: str | None = None,
-                factcheck_mode: str | None = None) -> Project:
+                factcheck_mode: str | None = None, voice_language: str | None = None,
+                description_language: str | None = None) -> Project:
     get_format(fmt)
     get_style(style)
     mode = factcheck_mode or get_settings().factcheck_mode
     if mode not in ("auto", "off", "quick", "thorough", "strict"):
         raise ValueError("factcheck must be one of: auto, off, quick, thorough, strict")
     p = Project(id=uuid.uuid4().hex[:12], topic=topic.strip(), format=fmt, style=style,
-                language=language, voice=voice, factcheck_mode=mode)
+                language=language, voice=voice, factcheck_mode=mode,
+                voice_language=voice_language or language,
+                description_language=description_language or language)
     save(p)
     return p
 
@@ -109,15 +112,21 @@ def prepare_script(project: Project, progress: Progress = _noop) -> Project:
 
 
 def _voice(project: Project, work: Path, progress: Progress) -> None:
+    voice_lang = project.voice_language or project.language
+
     def one(scene):
         if scene.audio_path and Path(scene.audio_path).exists() and scene.duration:
             return  # already voiced and unchanged (re-render after edits)
-        res = tts.synthesize(scene.narration, work / f"voice_{scene.index:03d}.wav",
-                             language=project.language, voice=project.voice)
+        text = scene.spoken_text or scene.narration
+        res = tts.synthesize(text, work / f"voice_{scene.index:03d}.wav",
+                             language=voice_lang, voice=project.voice)
         scene.audio_path = str(res.path)
         scene.duration = res.duration
-        scene.words = res.words or captions.whisper_words(res.path, project.language) \
-            or captions.estimate_words(scene.narration, res.duration)
+        if scene.spoken_text:  # translated speech: time the on-screen (script-language) words
+            scene.words = captions.estimate_words(scene.narration, res.duration)
+        else:
+            scene.words = res.words or captions.whisper_words(res.path, voice_lang) \
+                or captions.estimate_words(scene.narration, res.duration)
 
     done = 0
     with ThreadPoolExecutor(max_workers=2) as ex:
@@ -219,21 +228,24 @@ def produce(project: Project, progress: Progress = _noop) -> Project:
     project.status = "producing"
     save(project)
 
+    from . import translate
+    translate.ensure_spoken(project, progress)
+    save(project)
     _voice(project, work, progress)
     save(project)
     clips = _visuals(project, work, w, h, progress)
     save(project)
 
     progress(81, "Captions and music")
-    ass = work / "captions.ass"
-    ass.write_text(captions.build_ass(project, w, h, fmt.get("captions", "word")), encoding="utf-8")
+    overlay = captions.render_caption_track(project, w, h, fmt.get("captions", "word"),
+                                            work / "captions.mov", get_settings().fps)
     total = sum(s.duration for s in project.scenes)
     project.music_path = str(music.get_music(project.music_mood, total, work))
     voice = render.concat_voice(project, work / "voice.wav")
 
     progress(85, "Rendering final video")
     out = work / f"{_slug(project.title) or 'video'}.mp4"
-    render.assemble(project, clips, voice, Path(project.music_path), ass, out, w, h, get_settings().fps)
+    render.assemble(project, clips, voice, Path(project.music_path), overlay, out, w, h, get_settings().fps)
     project.output_path = str(out)
 
     progress(97, "Thumbnail and metadata")

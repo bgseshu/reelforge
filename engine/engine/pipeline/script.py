@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
+from .. import languages
 from ..llm import chat_json, load_prompt
 from ..presets import get_format, get_style, words_per_second
 from .schema import ChapterScenes, OutlineDraft, Project, Scene, ScriptDraft
-
-LANGS = {"en": "English", "es": "Spanish", "hi": "Hindi", "fr": "French", "de": "German",
-         "pt": "Portuguese", "it": "Italian", "ja": "Japanese", "zh": "Chinese", "ar": "Arabic"}
 
 
 def _research_block(notes: str | None) -> str:
@@ -18,8 +16,10 @@ def _research_block(notes: str | None) -> str:
 
 
 def _common(project: Project, fmt: dict, style: dict) -> str:
-    lang = LANGS.get(project.language, project.language)
-    return (f"Language of the narration: {lang}.\n"
+    lang = languages.name(project.language)
+    desc = languages.name(project.description_language or project.language)
+    return (f"Language of the narration and captions: {lang}.\n"
+            f"Language of the title, description and hashtags: {desc}.\n"
             f"Visual style for every scene: {style['label']} ({style['suffix']}).\n"
             f"Format: {fmt['label']}. {fmt['guidance']}\n")
 

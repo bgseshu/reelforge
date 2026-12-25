@@ -15,7 +15,7 @@ Phones aren't powerful enough to edit videos, so the phone app sends the work to
 
 | Piece | Free service | Guide |
 |---|---|---|
-| The server | **Oracle Cloud Always Free** (recommended: 4 CPU, 24 GB, always on), or **Hugging Face Spaces** (simplest, but sleeps when unused) | [Oracle](oracle-free.md) · [Hugging Face](huggingface.md) |
+| The server | **Oracle Cloud Always Free** (recommended: always on, $0), or **your own computer + a free tunnel** (quick testing, computer must stay on) | [Oracle](oracle-free.md) · [Tunnel](tunnel-free.md) · [Hugging Face (paid)](huggingface.md) |
 | The phone app (web address people open) | **Cloudflare Pages** | [Put the phone app online](mobile-app.md) |
 | Connecting phones | QR code | [Connect a phone](connect-phone.md) |
 
@@ -24,9 +24,10 @@ Phones aren't powerful enough to edit videos, so the phone app sends the work to
 | Item | Cost |
 |---|---|
 | Oracle Always Free server | $0 (a card is asked for identity check only) |
+| Hugging Face Spaces | **not free**: $9/month (PRO) needed for Docker |
 | Cloudflare Pages | $0 |
 | Web address + HTTPS certificate | $0 (`yourname.pages.dev` + automatic certificates) |
 | AI services | $0 with free keys |
-| **Total** | **$0** |
+| **Total (Oracle route)** | **$0** |
 
 **How long it takes:** about 45 minutes the first time.

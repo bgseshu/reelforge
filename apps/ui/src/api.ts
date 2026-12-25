@@ -7,7 +7,7 @@ export type Scene = {
   index: number; narration: string; visual_prompt: string; stock_query: string;
   chapter?: string | null; visual_source?: "ai" | "stock" | null; visual_path?: string | null;
   visual_is_video: boolean; camera?: string | null; audio_path?: string | null;
-  duration: number; words: Word[];
+  duration: number; words: Word[]; spoken_text?: string | null;
 };
 export type Claim = {
   id: number; scene_index: number; claim: string; importance: number;
@@ -23,6 +23,7 @@ export type Project = {
   category?: string | null; factcheck_mode: string; sources: { id: number; title: string; url: string }[];
   claims: Claim[]; disclaimer?: string | null; status: string; error?: string | null;
   scene_count?: number;
+  voice_language?: string | null; description_language?: string | null;
 };
 export type Job = {
   id: string; kind: string; project_id: string | null; status: "queued" | "running" | "done" | "error";
@@ -31,7 +32,8 @@ export type Job = {
 export type Presets = {
   formats: Record<string, { label: string; width: number; height: number; min_seconds: number; max_seconds: number }>;
   styles: Record<string, { label: string; prefer: string }>;
-  languages: string[]; default_voices: Record<string, string>; cameras: string[];
+  languages: { code: string; name: string; native: string; voice: string }[];
+  default_voices: Record<string, string>; cameras: string[];
 };
 export type Status = {
   llm: { name: string; label: string; model: string; free: boolean; ready: boolean; signup_url: string }[];
@@ -113,7 +115,7 @@ export const api = {
   saveSettings: (changes: Record<string, unknown>) => req<Record<string, unknown>>("/api/settings", { method: "PUT", body: JSON.stringify(changes) }),
   projects: () => req<Project[]>("/api/projects"),
   project: (id: string) => req<{ project: Project; job: Job | null }>(`/api/projects/${id}`),
-  create: (body: { topic: string; format: string; style: string; language: string; voice?: string | null; factcheck?: string; auto: boolean }) =>
+  create: (body: { topic: string; format: string; style: string; language: string; voice_language?: string; description_language?: string; voice?: string | null; factcheck?: string; auto: boolean }) =>
     req<{ project: Project; job: Job }>("/api/projects", { method: "POST", body: JSON.stringify(body) }),
   edit: (id: string, body: Partial<Project>) => req<{ project: Project }>(`/api/projects/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   rewrite: (id: string) => req<{ job: Job }>(`/api/projects/${id}/script`, { method: "POST" }),

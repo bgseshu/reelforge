@@ -75,15 +75,32 @@ def _project(n=3, dur=2.0):
     return Project(id="t", topic="t", format="short", style="3d-pixar", scenes=scenes)
 
 
-def test_build_ass_word_and_line_modes():
-    from engine.pipeline.captions import build_ass
+def test_caption_track_word_and_line_modes(tmp_path):
+    from engine import ffmpeg
+    from engine.pipeline.captions import render_caption_track
 
     p = _project()
-    word = build_ass(p, 1080, 1920, "word")
-    assert "PlayResX: 1080" in word and word.count("Dialogue:") == sum(len(s.words) for s in p.scenes)
-    assert r"\c&H00E5FF&" in word  # active word highlight
-    line = build_ass(p, 1920, 1080, "line")
-    assert line.count("Dialogue:") >= 3
+    word = render_caption_track(p, 360, 640, "word", tmp_path / "w.mov", 30)
+    line = render_caption_track(p, 640, 360, "line", tmp_path / "l.mov", 30)
+    assert abs(ffmpeg.probe_duration(word) - sum(s.duration for s in p.scenes)) < 0.2
+    assert ffmpeg.has_video_stream(line)
+
+
+def test_telugu_captions_render_with_bundled_font(tmp_path):
+    """Telugu captions must draw real glyphs (regression: libass drew dotted circles)."""
+    from PIL import Image
+
+    from engine.languages import font_file
+    from engine.pipeline.captions import _draw_caption
+    from engine.pipeline.schema import Word
+    from engine.config import FONTS_DIR
+
+    out = tmp_path / "te.png"
+    words = [Word(text="ఆక్టోపస్", start=0, end=1), Word(text="మూడు", start=1, end=2)]
+    _draw_caption(words, 0, 540, 960, "word", FONTS_DIR / font_file("te"), out)
+    img = Image.open(out).convert("RGBA")
+    assert img.getbbox() is not None  # something drawn
+    assert (FONTS_DIR / font_file("te")).exists()
 
 
 def test_trust_rank_prefers_reference_sites():
@@ -129,7 +146,7 @@ def test_assemble_full_video(tmp_path):
 
     from engine import ffmpeg
     from engine.pipeline import render
-    from engine.pipeline.captions import build_ass
+    from engine.pipeline.captions import render_caption_track
     from engine.pipeline.music import synthesize_bed
     from engine.pipeline.visuals import motion
 
@@ -144,11 +161,10 @@ def test_assemble_full_video(tmp_path):
         motion.render_still(tmp_path / f"i{i}.png", out, 180, 320,
                             render.clip_length(p, i, render.uses_xfade(p)), 30, "float", use_depth=False)
         clips.append(out)
-    ass = tmp_path / "c.ass"
-    ass.write_text(build_ass(p, 180, 320, "word"))
+    overlay = render_caption_track(p, 180, 320, "word", tmp_path / "caps.mov", 30)
     voice = render.concat_voice(p, tmp_path / "voice.wav")
     music = synthesize_bed("calm", 5.0, tmp_path / "m.wav")
-    out = render.assemble(p, clips, voice, music, ass, tmp_path / "final.mp4", 180, 320, 30)
+    out = render.assemble(p, clips, voice, music, overlay, tmp_path / "final.mp4", 180, 320, 30)
     assert abs(ffmpeg.probe_duration(out) - 4.5) < 0.15
     assert ffmpeg.has_video_stream(out)
 

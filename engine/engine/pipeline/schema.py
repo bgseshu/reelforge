@@ -126,6 +126,7 @@ class Scene(BaseModel):
     visual_prompt: str
     stock_query: str
     chapter: str | None = None
+    spoken_text: str | None = None  # narration translated into the voice language, if different
     visual_source: Literal["ai", "stock"] | None = None
     visual_path: str | None = None       # image or video file
     visual_is_video: bool = False
@@ -140,7 +141,9 @@ class Project(BaseModel):
     topic: str
     format: str
     style: str
-    language: str = "en"
+    language: str = "en"             # script & captions language
+    voice_language: str | None = None  # spoken language (defaults to language)
+    description_language: str | None = None  # title/description/hashtags language
     voice: str | None = None
     title: str = ""
     description: str = ""
@@ -162,3 +165,7 @@ class Project(BaseModel):
     @property
     def full_script(self) -> str:
         return "\n".join(s.narration for s in self.scenes)
+
+
+class TranslatedNarrations(BaseModel):
+    narrations: list[str] = Field(description="The translated narration lines, in the same order and count.")

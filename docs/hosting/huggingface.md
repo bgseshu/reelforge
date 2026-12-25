@@ -1,4 +1,7 @@
-# Free server on Hugging Face (simplest)
+# Hugging Face Spaces (paid, not free)
+
+!!! danger "Not free"
+    Docker Spaces need a paid plan. Personal accounts need **PRO ($9/month)**; the free CPU hardware is only available once you have a plan. This breaks ReelForge's $0 goal, so use one of the free options instead: [Oracle Cloud](oracle-free.md) (always-on) or [a free tunnel from your own computer](tunnel-free.md) (for testing today). Keep this page only if you choose to pay.
 
 Hugging Face **Spaces** can run the ReelForge engine for free without any server administration.
 
